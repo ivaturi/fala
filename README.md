@@ -2,14 +2,14 @@
 
 Learn to speak Brazilian Portuguese on the phone, five minutes at a time, by building sentences. A course of 13 weeks; week 1 is written. *Fala* is Portuguese for "speak".
 
-Static site: plain JS, no build step, progress in localStorage and, if you connect a token, the private repository `ivaturi/learning`.
+Static site: plain JS, no build step, progress in localStorage and, if you connect a token, your private repository `learning`.
 
 - [Vision, principles and persona](docs/vision.md)
 - [Learning log](docs/learning-log.md)
 - [Ideas parking lot](docs/ideas.md)
 - [Changelog](CHANGELOG.md)
 
-Run locally: `python3 -m http.server` and open it in a browser. The themes and the page where you choose one come from `/themes.css` and `/looks.js` on the launchpad's site (repo `ivaturi.github.io`); without them, Fala shows its built-in simple look. Test after any change: `node tools/test.mjs`.
+Run locally: `python3 -m http.server` and open it in a browser. The themes and the page where you choose one come from `/themes.css` and `/looks.js` on the launchpad's site (repo `ivaturi.github.io`); without them, Fala shows its built-in simple look. Test after any change: `node tools/test.mjs`. With the launchpad's repository checked out beside this one, or at `LAUNCHPAD`, it also tries the saving.
 
 ## How it's put together
 
@@ -19,7 +19,7 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes and t
 - `js/lesson-quizzes.js` holds three quizzes per lesson, `js/week-tests.js` three tests per week, in the kinds of question from `js/questions.js`. `js/quizzes.js` puts them in order and says what opens when; `js/quiz.js` plays and lists them.
 - `js/lesson.js` plays a lesson; `js/app.js` has home, the 13 weeks, the notebook, settings, sync and versions.
 - `js/theme.js`: the theme, the texture, the typeface and light or dark, the launchpad's or Fala's own.
-- `js/store.js`: progress. `js/learning.js`: saving it, with the notebook, in the `languages/portuguese` folder of `ivaturi/learning`; the same file in Bora, Agora, Flux and Circuits. `js/speech.js`: the phone's Brazilian voice.
+- `js/store.js`: progress. Saving it, with the notebook, in the `languages/portuguese` folder of the private repository `learning` is done by `/learning.js`, on the launchpad's site, which every learning app shares. Without it, everything stays on the device. `js/speech.js`: the phone's Brazilian voice.
 
 ## Branches
 
