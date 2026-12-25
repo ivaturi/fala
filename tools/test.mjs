@@ -1,6 +1,6 @@
 // Checks the lessons, the quizzes, what opens when, and that progress is kept. Run: node tools/test.mjs
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);
 const file = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
@@ -8,9 +8,13 @@ const saved = new Map();
 globalThis.localStorage = new Proxy({ getItem: k => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, String(v)), removeItem: k => saved.delete(k) },
   { ownKeys: () => [...saved.keys()], getOwnPropertyDescriptor: (t, k) => saved.has(k) ? { enumerable: true, configurable: true, value: saved.get(k) } : undefined });
 globalThis.location = { pathname: "/fala/" };
+globalThis.document = { addEventListener() {} };
 const Words = globalThis.Words = require("../js/words.js");
 const Lessons = globalThis.Lessons = require("../js/lessons.js");
 const Course = globalThis.Course = require("../js/course.js");
+// The saving is the launchpad's /learning.js. Without it, Fala keeps everything on the device.
+const launchpad = process.env.LAUNCHPAD || new URL("../../ivaturi.github.io", import.meta.url).pathname, shared = existsSync(launchpad + "/learning.js");
+if (shared) globalThis.Learning = new Function(readFileSync(launchpad + "/learning.js", "utf8") + "\nreturn Learning;")();   // a plain script, not a module
 const Store = globalThis.Store = require("../js/store.js");
 globalThis.Questions = require("../js/questions.js");
 const LessonQuizzes = globalThis.LessonQuizzes = require("../js/lesson-quizzes.js");
@@ -94,12 +98,15 @@ assert.equal(Quizzes.suggest().id, "week-1.1");
 const merged = Store.merge({ finished: { 1: "2026-12-25" }, changedAt: "2026-12-25T10:00:00Z" }, { finished: { 1: "2026-12-24", 2: "2026-12-26" }, beaten: { "lesson-1.1": "2026-12-24" }, changedAt: "2026-12-24T10:00:00Z" });
 assert.deepEqual(merged, { finished: { 1: "2026-12-24", 2: "2026-12-26" }, beaten: { "lesson-1.1": "2026-12-24" }, taken: {}, changedAt: "2026-12-25T10:00:00Z" });
 
+if (shared) {
 // Saving in the learning repository, against a pretend GitHub: only the two files, and nothing lost
 const files = { "languages/portuguese/README.md": "mine", "languages/portuguese/notes.md": "mine too" }, blobs = {}, sha = s => { const k = "s" + Buffer.from(s).toString("base64").length + "-" + [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7); blobs[k] = s; return k; };
 let writes = [];
 globalThis.fetch = async (url, { method, body, headers }) => {
   assert.ok(url.startsWith("https://api.github.com/") && headers.Authorization === "Bearer pretend");
-  const ok = x => ({ ok: true, status: 200, json: async () => x, text: async () => x }), path = url.slice("https://api.github.com/repos/ivaturi/learning/".length);
+  if (url.endsWith("/user")) return { ok: true, status: 200, json: async () => ({ login: "somebody" }) };
+  if (url.endsWith("/repos/somebody/learning")) return { ok: true, status: 200, json: async () => ({ private: true }) };
+  const ok = x => ({ ok: true, status: 200, json: async () => x, text: async () => x }), path = url.slice("https://api.github.com/repos/somebody/learning/".length);
   if (path.startsWith("git/trees")) return ok({ tree: Object.entries(files).map(([path, s]) => ({ path, sha: sha(s) })) });
   if (path.startsWith("git/blobs/")) return ok(blobs[path.slice(10)]);
   assert.equal(method, "PUT");
@@ -123,10 +130,15 @@ assert.equal(Course.upNext(), 0, "a new device gets everything back");
 assert.equal(files["languages/portuguese/README.md"] + files["languages/portuguese/notes.md"], "minemine too");
 Store.disconnect();
 assert.ok(!Store.hasToken() && localStorage.getItem("fika.repo.token") === "pretend");
+} else {
+  assert.ok(!Store.hasToken() && !Store.canReuse());
+  await Store.sync();
+  await assert.rejects(Store.connect("x"));
+}
 
 // The same version everywhere, and release notes the app can read
 const version = file("js/app.js").match(/VERSION = "(.+?)"/)[1], log = file("CHANGELOG.md");
 for (const m of file("index.html").matchAll(/\?v=([^"]+)/g)) assert.equal(m[1], version);
 assert.match(log.split(/^## /m)[1], new RegExp(`^${version.replaceAll(".", "\\.")} · .+ \\(\\d{4}-\\d\\d-\\d\\d\\)\\n\\n\\*\\*What's new for you\\*\\*\\n\\n- `));
-console.log(`ok: ${Lessons.list.length} lessons, ${asked.size} questions, version ${version}`);
+console.log(`ok: ${Lessons.list.length} lessons, ${asked.size} questions, version ${version}${shared ? "" : ", without the saving"}`);
 process.exit(0);
