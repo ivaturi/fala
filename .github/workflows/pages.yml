@@ -1,0 +1,66 @@
+# One GitHub Pages site, two environments:
+#   main -> /        (live)
+#   dev  -> /dev/    (try things here before merging dev into main)
+# Every deploy builds both. Pages only accepts deploys from main, so a push to dev asks main's workflow to run.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ask-main:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: "${{ github.token }}" }
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - name: Check out dev
+        uses: actions/checkout@v4
+        with: { ref: dev, path: dev }
+      - name: Test both
+        run: for b in main dev; do [ ! -f $b/tools/test.mjs ] || node $b/tools/test.mjs || exit 1; done
+      - name: Assemble the site
+        run: |
+          mkdir -p site/dev
+          for b in main dev; do
+            [ -f $b/index.html ] || continue   # until the first release, main has no app
+            dest=site; [ "$b" = dev ] && dest=site/dev
+            (cd $b && cp -r index.html style.css js fonts icon.svg icon-180.png icon-512.png manifest.webmanifest CHANGELOG.md "../$dest"/)
+          done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      # GitHub sometimes takes a while to list what was just uploaded, and the deploy then fails with "No artifacts named github-pages".
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.first.outcome == 'failure'
+        run: sleep 45
+      - id: second
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
