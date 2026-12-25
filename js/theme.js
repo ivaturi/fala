@@ -36,7 +36,7 @@
   // Last, at the top right, the sun switches between light and dark: hollow in light, filled in dark.
   const GEAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 5.6L10.5 2.9L13.5 2.9L13.7 5.6L15.3 6.3L17.3 4.5L19.5 6.7L17.7 8.7L18.4 10.3L21.1 10.5L21.1 13.5L18.4 13.7L17.7 15.3L19.5 17.3L17.3 19.5L15.3 17.7L13.7 18.4L13.5 21.1L10.5 21.1L10.3 18.4L8.7 17.7L6.7 19.5L4.5 17.3L6.3 15.3L5.6 13.7L2.9 13.5L2.9 10.5L5.6 10.3L6.3 8.7L4.5 6.7L6.7 4.5L8.7 6.3Z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
   // The launchpad's looks.js has every app's drawing. Until it has Fala's, this is it.
-  const DRAWING = Looks && Looks.icons && Looks.icons.fala || '<path d="M112 128H400V336H248L168 400V336H112ZM176 250C196 200 232 200 256 232S316 264 336 214"/>';
+  const DRAWING = Looks && Looks.icons && Looks.icons.fala || '<path d="M196 88C330 180 330 332 196 424M196 88V424M286 316C300 268 392 276 392 336S300 404 262 372M104 208 236 248"/>';
   const ICON = `<svg viewBox="64 64 384 384" aria-hidden="true">${DRAWING}</svg>`;
   // The same drawing stands behind the home screen, large and faint; /themes.css says how. looks.js puts it there once it has Fala's.
   if (Looks) document.addEventListener("DOMContentLoaded", () => {

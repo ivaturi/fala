@@ -6,7 +6,7 @@ Newest first. Each entry carries the stakeholder summary that also goes in the G
 
 **What's new for you**
 
-- Fala's icon is a speech bubble with a til, the wave over the a in não. It stands large and faint behind the home screen too, as in the other apps.
+- Fala's icon is a berimbau, the instrument that leads the songs of capoeira. It stands large and faint behind the home screen too, as in the other apps.
 - Saving works the same way as in the other learning apps now, with their shared code, in the private repo called learning of whoever connects.
 
 **What we're testing**
@@ -15,7 +15,7 @@ Newest first. Each entry carries the stakeholder summary that also goes in the G
 
 **Known gaps**
 
-- The launchpad doesn't show Fala yet.
+- Saving in the learning repo has been checked against a pretend GitHub only.
 
 ## 0.1.0 · Week 1 (2026-12-25)
 
@@ -35,5 +35,4 @@ Newest first. Each entry carries the stakeholder summary that also goes in the G
 
 - The voice is the phone's own, so how good it is depends on the phone. It says the words, but it can't hear you.
 - No native speaker has checked the Portuguese yet.
-- The launchpad doesn't list Fala yet, or show when you last used it.
 - Weeks 2 to 13 are planned, but not written.
